@@ -1,10 +1,8 @@
 import * as Sentry from "@sentry/cloudflare";
 
 const SERVER_ID_REGEX = /^[a-z0-9]{5,10}$/;
-const FIVEM_API_BASE = "https://servers-frontend.fivem.net/api/servers/single";
+const FIVEM_API_BASE = "https://frontend.cfx-services.net/api/servers/single";
 const CACHE_TTL_SECONDS = 300;
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0";
 
 function bigIntEncoder(_key, value) {
   return typeof value === "bigint" ? value.toString() : value;
@@ -18,13 +16,11 @@ function jsonResponse(body, { status = 200 } = {}) {
 }
 
 async function fetchServer(serverId) {
-  return fetch(`${FIVEM_API_BASE}/${serverId}`, {
-    headers: { "User-Agent": USER_AGENT },
-  });
+  return fetch(`${FIVEM_API_BASE}/${serverId}`);
 }
 
 function extractField(identifiers, fieldName) {
-  const entry = identifiers.find((id) => id.startsWith(fieldName));
+  const entry = identifiers.find((id) => id.startsWith(`${fieldName}:`));
   if (entry === undefined) return null;
   const parts = entry.split(":");
   return parts.length === 2 ? parts[1] : null;
