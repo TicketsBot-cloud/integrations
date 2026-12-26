@@ -1,0 +1,31 @@
+# Managed by tickets/repo-init. Change this repository's pipeline entry in
+# its config.yaml instead of editing this file, or the next run will propose
+# putting it back.
+name: Publish integration-proxy to Cloudflare
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "proxy/**"
+  workflow_dispatch:
+
+# Deployments to the same place queue, so an older one cannot finish last.
+concurrency:
+  group: cloudflare-integration-proxy-${{ github.event.pull_request.number || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: tickets/workflows/.forgejo/workflows/publish-cloudflare.yaml@main
+    with:
+      event: ${{ github.event_name }}
+      kind: "worker"
+      project: "integration-proxy"
+      account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      default_branch: "main"
+      working_directory: "proxy"
+      runtime: "node"
+      runtime_version: "22"
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
